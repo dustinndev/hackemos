@@ -24,6 +24,7 @@
       return { status: 0, lost: true, body: { success: false, message: UNREACHABLE } };
     }
     if (!reply || reply.status === 0) return { status: 0, body: { success: false, message: reply?.error || UNREACHABLE } };
+    if (reply.body?.code === 'ACCOUNT_DELETED') { unmount(); return { status: 0, body: { success: false, message: reply.body.message } }; }
     return reply;
   }
 
@@ -409,16 +410,16 @@
 
   const openApp = path => chrome.runtime.sendMessage({ type: 'openApp', path }).catch(() => {});
   const unlimitedButton = () => button('Get unlimited', () => openApp('/?upgrade=1'));
-  const packButton = pack => button(`+${pack.submits} submit credits · ${pack.label}`, () => openApp('/?upgrade=pack'), 'topup');
+  const packButton = pack => button(`+${pack.submits} credits · ${pack.label}`, () => openApp('/?upgrade=pack'), 'topup');
 
   function showUpgrade(note) {
     setHeader('Hackemos');
     const price = me?.price;
     show('upgrade', h('div', { class: 'message upgrade' },
       note,
-      h('h2', { text: "You've used your free submits" }),
+      h('h2', { text: "You've used your free credits" }),
       price && h('p', { class: 'price' }, h('span', { class: 'amount', text: price.label }), h('span', { class: 'muted', text: price.note })),
-      h('p', { text: 'Unlimited submits.' }),
+      h('p', { text: 'Unlimited credits.' }),
       h('div', { class: 'actions upgrade-actions' }, unlimitedButton(), me?.pack && packButton(me.pack))));
   }
 
@@ -433,7 +434,7 @@
         if (gen !== generation) return;
         if (!reply.body?.success) return showFailure(reply, () => load());
         me = reply.body;
-        if (me.features?.overlay === false) return unmount();
+        if (me.features?.overlay === false || me.account.deletionAt) return unmount();
       }
       if (outOfSubmits()) return showUpgrade();
 
@@ -846,7 +847,7 @@
       title: 'Submitted',
       text: pill ? null : submitMessage(s.gradebook),
       actions: s.used ? [unlimitedButton()] : [],
-      extra: [pill, s.used && h('p', { class: 'muted', text: 'That was your last free submit.' })],
+      extra: [pill, s.used && h('p', { class: 'muted', text: 'That was your last free credit.' })],
     });
   }
 
@@ -861,6 +862,7 @@
       --border: rgba(255,255,255,0.066); --border-hover: rgba(255,255,255,0.14);
       --text: #EEEEF2; --text-muted: #a9a9bb; --text-faint: #75758a;
       --ok: #34d399; --bad: #f06a69; --warn: #f5a524;
+      --well: rgba(0,0,0,0.32);
       --width: 392px;
       --top: max(16px, 18vh); --bottom: 0px;
       font-family: "Hackemos Space Grotesk", system-ui, sans-serif;
@@ -883,12 +885,11 @@
       box-shadow: 0 8px 22px rgba(0,0,0,0.3);
       transition: opacity .14s ease calc(var(--out) - .14s), background .15s;
     }
-    .tab:hover { background: var(--bg-card); }
     .defs { position: absolute; width: 0; height: 0; }
     .tab-logo { width: 15px; height: 18px; }
     .tab-icon { width: 11px; height: 11px; color: var(--text-muted); }
     .open .tab { opacity: 0; pointer-events: none; transition: opacity .1s ease, background .15s; }
-    .dragging .tab { cursor: grabbing; background: var(--bg-card); }
+    .dragging .tab { cursor: grabbing; }
 
     .panel-wrap {
       position: fixed; top: var(--top); right: 0;
@@ -920,7 +921,7 @@
       width: 30px; height: 30px; margin: -3px 0 0 auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
       background: none; border: 0; border-radius: 8px; color: var(--text-muted); cursor: pointer;
     }
-    .close:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+    .close:hover { color: var(--text); }
     .close-icon { width: 12px; height: 12px; }
     .head-text { flex: 1; min-width: 0; }
     .title { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; overflow-wrap: anywhere; }
@@ -958,13 +959,13 @@
     .label { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
     .accuracy { margin-left: 6px; font-variant-numeric: tabular-nums; }
     .input {
-      display: flex; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 9px;
+      display: flex; align-items: center; background: var(--well); border: 1px solid var(--border); border-radius: 9px;
       transition: border-color .15s, box-shadow .15s;
     }
     .input-icon { width: 12px; height: 12px; margin-left: 12px; color: var(--text-faint); pointer-events: none; }
     .input:focus-within .input-icon { color: var(--text-muted); }
     .input:hover { border-color: var(--border-hover); }
-    .input:focus-within { border-color: rgba(0,191,255,0.55); }
+    .input:focus-within { border-color: rgba(0,191,255,0.3); }
     input:focus, input:focus-visible { outline: none; }
     input {
       width: 100%; min-width: 0; padding: 9px 12px 9px 10px; background: transparent; border: 0; outline: none;
@@ -988,13 +989,14 @@
     .btn.secondary { background: transparent; border-color: var(--secondary); color: #a78bfa; }
     .btn.secondary:hover { background: rgba(138,43,226,0.1); }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn:active:not(:disabled) { filter: brightness(0.86); }
     .btn-icon { width: 12px; height: 12px; }
     .submit { min-width: 100px; }
     .submit .free { margin-left: 2px; padding: 1px 8px; border-radius: 999px; background: rgba(4,18,26,0.14); font-size: 11.5px; font-weight: 600; }
     .message .upgrade-actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 230px; margin-left: auto; margin-right: auto; gap: 8px; }
     .upgrade .amount { color: var(--primary); }
     .btn.topup { background: transparent; border-color: rgba(255,255,255,0.14); color: var(--text-muted); font-weight: 600; }
-    .btn.topup:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .btn.topup:hover { border-color: rgba(255,255,255,0.28); color: var(--text); }
     .btn.anyway { background: transparent; border-color: rgba(226,75,74,0.45); color: var(--bad); }
     .btn.anyway:hover:not(:disabled) { background: rgba(226,75,74,0.1); }
     .flag { --flag: var(--warn); position: relative; margin-left: auto; }
@@ -1002,7 +1004,6 @@
     .flag.suspicious, .flag-tip.suspicious { --flag: #f05252; }
     .flag-pill { height: 34px; display: inline-flex; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
     .flag-info { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; background: none; border: 0; cursor: pointer; font-size: 13px; font-weight: 500; }
-    .flag-info:hover { background: rgba(255,255,255,0.04); }
     .flag-icon { width: 12px; height: 12px; color: var(--flag); }
     .flag-why { font-size: 12px; font-weight: 400; color: var(--text-faint); }
     .flag.open .flag-why, .flag-info:hover .flag-why { color: var(--text-muted); }
@@ -1049,9 +1050,11 @@
   `;
 
   async function start() {
-    const { injectEnabled, injectLocked, features, tabTop } = await storage.get(
-      ['injectEnabled', 'injectLocked', 'features', 'tabTop']);
+    const { injectEnabled, injectLocked, features, tabTop, account, accountAt } = await storage.get(
+      ['injectEnabled', 'injectLocked', 'features', 'tabTop', 'account', 'accountAt']);
     tabFrac = typeof tabTop === 'number' && tabTop >= 0 && tabTop <= 1 ? tabTop : null;
+    if (!accountAt || Date.now() - accountAt > 10 * 60 * 1000) void api('GET', '/api/ext/me');
+    if (account?.deletionAt) return;
     if (isGradebook) return startGradebook(injectEnabled === false || features?.overlay === false);
     if (injectEnabled === false || features?.overlay === false) return;
     if (injectLocked) return void api('GET', '/api/ext/me');
@@ -1134,11 +1137,13 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    const account = changes.account?.newValue;
     if (isGradebook) {
-      if (changes.features?.newValue?.overlay === false || changes.injectEnabled?.newValue === false) unmount();
+      if (changes.features?.newValue?.overlay === false || changes.injectEnabled?.newValue === false || account?.deletionAt) unmount();
       return;
     }
-    const account = changes.account?.newValue;
+    if (account?.deletionAt) return unmount();
+    if (account && changes.account.oldValue?.deletionAt && !host) return start();
     if (me && account?.id === me.account.id) {
       Object.assign(me.account, { plan: account.plan, freeSubmitLimit: account.freeSubmitLimit, freeSubmitsUsed: account.freeSubmitsUsed });
     }

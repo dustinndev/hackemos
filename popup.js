@@ -203,26 +203,39 @@ function identity(account) {
 function plan(me) {
   const { account } = me;
   if (account.plan === 'paid' || account.freeSubmitLimit == null) {
-    return h('section', { class: 'plan' }, h('p', { class: 'plan-line pro' }, icon('crown'), h('span', {}, h('strong', { text: 'Unlimited' }), ' submits')));
+    return h('section', { class: 'plan' }, h('p', { class: 'plan-line pro' }, icon('crown'), h('span', {}, h('strong', { text: 'Unlimited' }), ' credits')));
   }
   const limit = account.freeSubmitLimit;
   const left = Math.max(0, limit - account.freeSubmitsUsed);
   const out = left === 0;
   const price = me.price?.label ? ` · ${me.price.label}` : '';
   const url = me.upgradeUrl || 'https://app.hackemos.com/?upgrade=1';
-  const pack = me.pack && me.packUrl ? `+${me.pack.submits} submit credits · ${me.pack.label}` : null;
+  const pack = me.pack && me.packUrl ? `+${me.pack.submits} credits · ${me.pack.label}` : null;
   return h('section', { class: `plan ${out ? 'out' : ''}` },
     h('p', { class: 'plan-line' },
-      out ? h('strong', { class: 'none', text: 'No free submits left' }) : [h('strong', { text: `${left} of ${limit}` }), ' free submits']),
-    h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Free submits left', 'aria-valuemin': 0, 'aria-valuemax': limit, 'aria-valuenow': left },
+      out ? h('strong', { class: 'none', text: 'No free credits left' }) : [h('strong', { text: `${left} of ${limit}` }), ' free credits']),
+    h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Free credits left', 'aria-valuemin': 0, 'aria-valuemax': limit, 'aria-valuenow': left },
       h('div', { style: `width:${limit ? left / limit * 100 : 0}%` })),
     !me.paused && (out
       ? [link(`Get unlimited${price}`, url, 'btn primary'),
         pack && link(pack, me.packUrl, 'btn plan-pack'),
-        me.referral && link(`or refer a classmate for +${me.referral.bonus}`, referUrl(me), 'plan-refer')]
+        me.referral && link(`or invite a classmate for +${me.referral.bonus}`, referUrl(me), 'plan-refer')]
       : h('div', { class: 'plan-links' },
         h('a', { href: url, target: '_blank', rel: 'noopener', class: 'plan-link' }, `Get unlimited${price}`, icon('chevron').firstChild),
         pack && link(pack, me.packUrl, 'plan-topup'))));
+}
+
+function deletionNotice(at) {
+  const button = h('button', { class: 'btn primary', type: 'button', text: 'Restore account' });
+  const when = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const { body } = await api('POST', '/api/ext/restore', {});
+    if (body?.success) return load();
+    button.disabled = false;
+    button.textContent = 'Try again';
+  });
+  return h('section', { class: 'deleting' }, h('p', { class: 'deleting-title', text: 'Account deletion pending' }), h('p', { class: 'deleting-line', text: `Your account will be deleted on ${when}.` }), button);
 }
 
 function redeem() {
@@ -249,7 +262,7 @@ function redeem() {
   return form;
 }
 
-const referUrl = me => me.referUrl || 'https://app.hackemos.com/?refer=1';
+const referUrl = me => me.referUrl || 'https://app.hackemos.com/invite';
 
 const ICONS = {
   crown: ['0 0 576 512', 'M309 106c11.4-7 19-19.7 19-34c0-22.1-17.9-40-40-40s-40 17.9-40 40c0 14.4 7.6 27 19 34L209.7 220.6c-9.1 18.2-32.7 23.4-48.6 10.7L72 160c5-6.7 8-15 8-24c0-22.1-17.9-40-40-40S0 113.9 0 136s17.9 40 40 40c.2 0 .5 0 .7 0L86.4 427.4c5.5 30.4 32 52.6 63 52.6l277.2 0c30.9 0 57.4-22.1 63-52.6L535.3 176c.2 0 .5 0 .7 0c22.1 0 40-17.9 40-40s-17.9-40-40-40s-40 17.9-40 40c0 9 3 17.3 8 24l-89.1 71.3c-15.9 12.7-39.5 7.5-48.6-10.7L309 106z'],
@@ -322,6 +335,10 @@ const outOfSubmits = account => account.plan !== 'paid' && account.freeSubmitLim
 async function renderAccount(me, ...top) {
   const { account } = me;
   setDashLink(me.dashboardUrl || 'https://app.hackemos.com/');
+  if (account.deletionAt) {
+    setDashLink(null);
+    return void app.replaceChildren(deletionNotice(account.deletionAt));
+  }
   app.replaceChildren(
     ...top,
     ...await broadcastList(me.broadcasts),
@@ -332,7 +349,7 @@ async function renderAccount(me, ...top) {
     outOfSubmits(account) ? '' : h('section', { class: 'settings' }, await injectToggle(), ...(me.prefs ? prefToggles(me.prefs) : [])),
     h('footer', { class: 'foot' },
       link('Settings', me.settingsUrl || 'https://app.hackemos.com/settings'),
-      me.referral && !me.paused && !outOfSubmits(account) && link('Refer a classmate', referUrl(me)),
+      me.referral && !me.paused && !outOfSubmits(account) && link('Invite a classmate', referUrl(me)),
       supportId(account)));
 }
 

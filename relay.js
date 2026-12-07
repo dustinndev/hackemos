@@ -1,5 +1,8 @@
 
 (() => {
+  const mark = () => document.documentElement?.setAttribute('data-hackemos-extension', chrome.runtime.getManifest().version);
+  if (document.documentElement) mark();
+  else new MutationObserver((_, observer) => { if (document.documentElement) { mark(); observer.disconnect(); } }).observe(document, { childList: true });
   const TYPES = new Set(['hackemos:ping', 'hackemos:cjSession', 'hackemos:setCjSession']);
 
   window.addEventListener('message', async event => {

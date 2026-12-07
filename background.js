@@ -128,7 +128,7 @@ async function claimReferral() {
 async function afterReply(path, data, session) {
   if (data.code === 'EXT_OUTDATED') chrome.runtime.requestUpdateCheck().catch(() => {});
   if (path.startsWith('/api/ext/me') && data.success) {
-    await chrome.storage.local.set({ features: data.features, account: data.account, accountSession: await sessionTag(session) });
+    await chrome.storage.local.set({ features: data.features, account: data.account, accountAt: Date.now(), accountSession: await sessionTag(session) });
     await setLimitState(data.account);
     enqueue(claimReferral).catch(err => console.warn('referral claim:', err.message));
   }
@@ -148,7 +148,7 @@ async function afterReply(path, data, session) {
 }
 const OPEN_PATHS = new Set(['/', '/?upgrade=1', '/?upgrade=pack', '/settings']);
 const RELAY_ORIGINS = new Set(['https://app.hackemos.com', new URL(API_BASE).origin]);
-const SESSION_PATHS = new Set(['/', '/login', '/settings']);
+const SESSION_PATHS = new Set(['/', '/login', '/settings', '/billing', '/invite']);
 async function relay(message, sender) {
   const sessionAllowed = SESSION_PATHS.has(URL.parse(sender.url)?.pathname);
   switch (message?.type) {
