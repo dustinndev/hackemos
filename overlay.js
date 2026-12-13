@@ -64,7 +64,6 @@
     check: ['M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm113-303L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z'],
     cross: ['M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm-81-337c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z'],
     warn: ['M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7.2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8.2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24v112c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 1 0 64 0z'],
-    send: ['M498.1 5.6c10.1 7 15.4 19.1 13.5 31.2l-64 416c-1.5 9.7-7.4 18.2-16 23s-18.9 5.4-28 1.6L284 427.7l-68.5 74.1c-8.9 9.7-22.9 12.9-35.2 8.1S160 493.2 160 480v-83.6c0-4 1.5-7.8 4.2-10.8l167.6-182.8c5.8-6.3 5.6-16-.4-22s-15.7-6.4-22-.7L106 360.8 17.7 316.6C7.1 311.3.3 300.7 0 288.9s5.9-22.8 16.1-28.7l448-256c10.7-6.1 23.9-5.5 34 1.4z'],
   };
   const FA_ICONS = {
     clock: ['0 0 512 512', 'M464 256A208 208 0 1 1 48 256a208 208 0 1 1 416 0zM0 256a256 256 0 1 0 512 0A256 256 0 1 0 0 256zM232 120V256c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2V120c0-13.3-10.7-24-24-24s-24 10.7-24 24z'],
@@ -74,28 +73,8 @@
     minimize: ['0 0 512 512', 'M439 7c9.4-9.4 24.6-9.4 33.9 0l32 32c9.4 9.4 9.4 24.6 0 33.9l-87 87 39 39c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H296c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2l39 39L439 7zM72 272H216c13.3 0 24 10.7 24 24V440c0 9.7-5.8 18.5-14.8 22.2s-19.3 1.7-26.2-5.2l-39-39L73 505c-9.4 9.4-24.6 9.4-33.9 0L7 473c-9.4-9.4-9.4-24.6 0-33.9l87-87L55 313c-6.9-6.9-8.9-17.2-5.2-26.2s12.5-14.8 22.2-14.8z'],
   };
   const icon = (name, cls) => FA_ICONS[name] ? svg(FA_ICONS[name][0], [FA_ICONS[name][1]], cls) : svg('0 0 512 512', ICONS[name], cls);
-  const logo = cls => {
-    const el = svg('166 170 350 421', [LOGO_H], cls);
-    el.querySelector('path').setAttribute('fill', 'url(#hk-grad)');
-    return el;
-  };
-  function gradientDefs() {
-    const make = (tag, attrs) => {
-      const el = document.createElementNS(SVG_NS, tag);
-      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
-      return el;
-    };
-    const grad = make('linearGradient', { id: 'hk-grad', x1: '0%', y1: '100%', x2: '100%', y2: '0%' });
-    grad.append(...[['0%', '#00C8FF'], ['50%', '#3B82F6'], ['100%', '#A855F7']]
-      .map(([offset, color]) => make('stop', { offset, 'stop-color': color })));
-    const defs = make('defs', {});
-    defs.append(grad);
-    const el = make('svg', { width: '0', height: '0', 'aria-hidden': 'true', class: 'defs' });
-    el.append(defs);
-    return el;
-  }
+  const logo = cls => svg('166 170 350 421', [LOGO_H], cls);
   const spinner = cls => h('span', { class: `spinner ${cls || ''}`, 'aria-hidden': 'true' });
-  const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
   function fmtDuration(secs) {
     const hrs = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
     if (hrs) return m ? `${hrs}h ${m}m` : `${hrs}h`;
@@ -128,7 +107,7 @@
     const colon = val.indexOf(':');
     return colon === -1 ? val : val.slice(0, colon + 1) + val.slice(colon + 1).replace(/:/g, '');
   }
-  const cleanTime = str => { const val = stripTime(str); return val.includes(':') ? val : `${val}:`; };
+  const cleanTime = str => { const val = stripTime(str); return !val || val.includes(':') ? val : `${val}:`; };
   function normalizeTime(str) {
     const [m, s] = cleanTime(str).split(':');
     const pad = n => String(n).padStart(2, '0');
@@ -142,7 +121,12 @@
     const digits = str.replace(/\D/g, '').slice(0, 4);
     return digits ? String(Math.min(Number(digits), max)) : '';
   }
-  const accuracyColor = pct => `hsl(${Math.round(Math.max(0, Math.min(100, pct)) / 100 * 120)}, 85%, 55%)`;
+  function accuracyColor(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    return p < 50
+      ? `color-mix(in oklab, var(--warning) ${Math.round(p * 2)}%, var(--danger))`
+      : `color-mix(in oklab, var(--success) ${Math.round((p - 50) * 2)}%, var(--warning))`;
+  }
 
   function backAround(iso) {
     const at = iso ? new Date(iso) : null;
@@ -159,7 +143,7 @@
     (document.head || document.documentElement).append(style);
   }
 
-  let host = null, root = null, body = null, headEl = null, headerTitle = null, headerMeta = null;
+  let host = null, root = null, body = null, headEl = null, headerTitle = null, sizer = null;
   let me = null;
   let config = null;
   let magic = null;
@@ -179,7 +163,8 @@
     addFont();
     listeners = new AbortController();
     const { signal } = listeners;
-    window.addEventListener('resize', () => { fitWidth(); placeTab(); placeFlagTip(); }, { signal });
+    window.addEventListener('resize', () => { fitWidth(); placeTab(); fitReqs(); }, { signal });
+    sizer = new ResizeObserver(fitPanel);
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !isOpen()) return;
       if (flagTipOpen()) return setFlagTip(false);
@@ -203,23 +188,23 @@
     });
     const tab = h('button', { class: 'tab', type: 'button', 'aria-label': 'Open Hackemos', onclick: onTabClick },
       logo('tab-logo'), icon('expand', 'tab-icon'));
-    wireTabDrag(tab);
     headerTitle = h('div', { class: 'title' });
-    headerMeta = h('div', { class: 'meta', hidden: true });
     body = h('div', { class: 'body', 'aria-live': 'polite' });
-    body.addEventListener('scroll', placeFlagTip, { passive: true });
     const panel = h('section', { class: 'panel', 'aria-label': 'Hackemos' },
       headEl = h('header', { class: 'head' },
         logo('head-logo'),
-        h('div', { class: 'head-text' }, headerTitle, headerMeta),
+        h('div', { class: 'head-text' }, headerTitle),
         h('button', { class: 'close', type: 'button', 'aria-label': 'Minimize Hackemos', onclick: close }, icon('minimize', 'close-icon'))),
       body);
-    root.append(gradientDefs(), tab, h('div', { class: 'panel-wrap' }, panel));
+    root.append(tab, h('div', { class: 'panel-wrap' }, panel));
+    wireDrag(tab, tab);
+    wireDrag(headEl, tab);
     shadow.append(root);
     document.body.append(host);
     host.showPopover?.();
     fitWidth();
     placeTab();
+    sizer.observe(headEl);
   }
 
   function unmount() {
@@ -227,6 +212,8 @@
     listeners?.abort();
     listeners = null;
     host?.remove();
+    sizer?.disconnect();
+    sizer = null;
     host = root = body = headEl = null;
     view = 'idle';
     config = me = null;
@@ -241,6 +228,7 @@
   }
   const TAB_HEIGHT = 86, TAB_MARGIN = 8, DRAG_START = 4;
   let tabFrac = null;        
+  let tabDown = false;
   let dragged = false;       
 
   const tabRoom = () => Math.max(0, window.innerHeight - TAB_HEIGHT - 2 * TAB_MARGIN);
@@ -252,48 +240,71 @@
     top = Math.min(Math.max(top, TAB_MARGIN), TAB_MARGIN + tabRoom());
     root.style.setProperty('--top', top + 'px');
     root.style.setProperty('--bottom', window.innerHeight - top - TAB_HEIGHT + 'px');
-    root.classList.toggle('up', top + TAB_HEIGHT / 2 > window.innerHeight / 2);
+    root.classList.toggle('up', !tabDown && top + TAB_HEIGHT / 2 > window.innerHeight / 2);
+    fitPanel();
     return top;
+  }
+
+  const PANEL_MARGIN = 10;
+  function fitPanel() {
+    if (!root || !body || !headEl) return;
+    const up = root.classList.contains('up');
+    const anchor = parseFloat(root.style.getPropertyValue(up ? '--bottom' : '--top')) || 0;
+    const need = headEl.offsetHeight + body.scrollHeight + 2;
+    const room = window.innerHeight - anchor - PANEL_MARGIN;
+    const shift = Math.max(0, Math.min(need - room, anchor - PANEL_MARGIN));
+    root.style.setProperty('--shift', `${Math.round(shift)}px`);
   }
   function saveTab(top) {
     const room = tabRoom();
     tabFrac = room ? (top - TAB_MARGIN) / room : 0;
-    storage.set({ tabTop: tabFrac });
+    storage.set({ tabTop: tabFrac, tabDown });
   }
 
-  function wireTabDrag(tab) {
+  function placePanel(top) {
+    const height = root.querySelector('.panel-wrap').offsetHeight;
+    tabDown = true;
+    placeTab(Math.min(Math.max(top, PANEL_MARGIN), Math.max(PANEL_MARGIN, window.innerHeight - height - PANEL_MARGIN)));
+  }
+
+  function wireDrag(handle, tab) {
     let startY = 0, startTop = 0, pointer = null, moving = false;
-    tab.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
+    handle.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || (handle !== tab && e.target.closest('button'))) return;
       pointer = e.pointerId;
       startY = e.clientY;
-      startTop = tab.getBoundingClientRect().top;
+      startTop = (handle === tab ? tab : root.querySelector('.panel-wrap')).getBoundingClientRect().top;
       moving = false;
+      if (handle !== tab) e.preventDefault();
+      try { handle.setPointerCapture(pointer); } catch {}
     });
-    tab.addEventListener('pointermove', e => {
+    handle.addEventListener('pointermove', e => {
       if (e.pointerId !== pointer) return;
       const dy = e.clientY - startY;
       if (!moving && Math.abs(dy) < DRAG_START) return;
       if (!moving) {
         moving = true;
-        try { tab.setPointerCapture(pointer); } catch {}
         root.classList.add('dragging');
+        if (handle === tab) tabDown = false;
       }
-      placeTab(startTop + dy);
+      if (handle === tab) placeTab(startTop + dy);
+      else placePanel(startTop + dy);
     });
     const end = e => {
       if (e.pointerId !== pointer) return;
       pointer = null;
       if (!moving) return;
-      dragged = true;
+      if (handle === tab) dragged = true;
       root.classList.remove('dragging');
       saveTab(tab.getBoundingClientRect().top);
     };
-    tab.addEventListener('pointerup', end);
-    tab.addEventListener('pointercancel', end);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+    if (handle !== tab) return;
     tab.addEventListener('keydown', e => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
       e.preventDefault();
+      tabDown = false;
       saveTab(placeTab(tab.getBoundingClientRect().top + (e.key === 'ArrowUp' ? -24 : 24)));
     });
   }
@@ -319,17 +330,8 @@
     setFlagTip(false);
   }
 
-  function setHeader(title, meta) {
+  function setHeader(title) {
     headerTitle.textContent = title;
-    headerMeta.textContent = meta || '';
-    headerMeta.hidden = !meta;
-    headEl.classList.toggle('solo', !meta);
-  }
-
-  function freeLeft() {
-    const account = me?.account;
-    if (!account || account.plan === 'paid' || account.freeSubmitLimit == null) return null;
-    return `${Math.max(0, account.freeSubmitLimit - account.freeSubmitsUsed).toLocaleString()} free left`;
   }
 
   function show(name, ...content) {
@@ -338,6 +340,8 @@
     setFlagTip(false);
     flagTimerStop();
     body.replaceChildren(...content);
+    for (const el of content) if (el?.nodeType === 1) sizer?.observe(el);
+    fitPanel();
   }
 
   function supportLine() {
@@ -367,6 +371,7 @@
 
   function showGate(reply) {
     const b = reply.body || {};
+    if (['PAUSED', 'EXT_OUTDATED', 'CJ_NOT_STUDENT'].includes(b.code)) setHeader('Hackemos');
     switch (b.code) {
       case 'PAUSED':
         showMessage({ kind: 'warn', title: 'Hackemos is down', text: b.message, extra: b.until && h('p', { class: 'muted', text: backAround(b.until) }) });
@@ -410,17 +415,21 @@
 
   const openApp = path => chrome.runtime.sendMessage({ type: 'openApp', path }).catch(() => {});
   const unlimitedButton = () => button('Get unlimited', () => openApp('/?upgrade=1'));
-  const packButton = pack => button(`+${pack.submits} credits · ${pack.label}`, () => openApp('/?upgrade=pack'), 'topup');
+  const packRow = pack => h('button', { class: 'pack', type: 'button', onclick: () => openApp('/?upgrade=pack') },
+    h('span', { text: `+${pack.submits} credits` }), h('span', { class: 'pack-price', text: pack.label }));
 
   function showUpgrade(note) {
     setHeader('Hackemos');
     const price = me?.price;
     show('upgrade', h('div', { class: 'message upgrade' },
       note,
-      h('h2', { text: "You've used your free credits" }),
-      price && h('p', { class: 'price' }, h('span', { class: 'amount', text: price.label }), h('span', { class: 'muted', text: price.note })),
-      h('p', { text: 'Unlimited credits.' }),
-      h('div', { class: 'actions upgrade-actions' }, unlimitedButton(), me?.pack && packButton(me.pack))));
+      h('h2', { text: 'Thanks for trying Hackemos!' }),
+      h('p', { class: 'sub', text: "You've used all your free credits." }),
+      h('div', { class: 'plan-card' },
+        h('div', { class: 'plan-head' }, h('span', { class: 'plan-name', text: 'Unlimited' }),
+          price && h('div', { class: 'price' }, h('span', { class: 'amount', text: price.label }), h('span', { class: 'once', text: 'one-time' }))),
+        unlimitedButton()),
+      me?.pack && packRow(me.pack)));
   }
 
   async function load(keep) {
@@ -456,17 +465,6 @@
   let reqs = [], reqBox = null, accuracyEl = null, submitBtn = null, cancelBtn = null, actionsEl = null;
   let flagEl = null, flagTip = null, flagLabel = null, confirmEl = null, formError = null;
 
-  function metaLine(c) {
-    const parts = [];
-    if (c.language) parts.push(c.language[0].toUpperCase() + c.language.slice(1));
-    if (c.questionCount) parts.push(plural(c.questionCount, 'question'));
-    if (c.mode === 'game') return [c.type, c.gameLabel].filter(Boolean).join(' · ');
-    const mode = { homework: 'graded practice', multiplechoice: 'multiple choice', transcript: 'fill-the-blank' }[c.mode] || c.mode;
-    const kind = [c.type, mode].filter(Boolean).join('\u00a0');
-    if (kind) parts.push(kind);
-    return parts.join(' · ');
-  }
-
   function field(label, id, iconName, attrs) {
     const input = h('input', { id, type: 'text', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', ...attrs });
     return {
@@ -479,7 +477,7 @@
 
   function showForm(keep) {
     const before = keep && fields ? readFields() : null;
-    setHeader(config.title, metaLine(config));
+    setHeader(config.title);
 
     reqs = [];
     const minTime = Number(config.minTime) || 0, minAttempts = Number(config.minAttempts) || 0, minScore = Number(config.minScore) || 0;
@@ -487,24 +485,22 @@
     if (minAttempts > 0) reqs.push({ key: 'attempts', value: minAttempts, unit: 'attempts', met: f => f.total >= minAttempts });
     if (minScore > 0) reqs.push({ key: 'score', value: `${minScore}%`, unit: 'score', met: f => f.score + 1e-6 >= minScore });
     reqBox = reqs.length ? h('div', { class: 'reqs' }, h('span', { class: 'reqs-label', text: 'Required' }),
-      h('div', { class: 'chips' }, reqs.map(r => h('span', { class: 'chip unmet', 'data-req': r.key },
+      h('div', { class: 'chips' }, reqs.map(r => h('span', { class: 'chip unmet', 'data-req': r.key, title: `${r.value} ${r.unit}` },
         icon('cross', 'chip-state'), h('span', {}, `${r.value} `, h('span', { class: 'unit', text: r.unit })))))) : null;
 
     const time = field('Time spent', 'hk-mins', 'clock', { placeholder: 'mm:ss' });
-    const total = field('Total', 'hk-total', 'hash', { placeholder: '0', disabled: config.fixedAttempts });
     accuracyEl = h('span', { class: 'accuracy', hidden: true });
     const right = field(h('span', {}, 'Correct', accuracyEl), 'hk-right', 'tick', { placeholder: '0', disabled: config.rightLocked });
+    const total = field('Total', 'hk-total', 'hash', { placeholder: '0', disabled: config.fixedAttempts });
     fields = { mins: time.input, total: total.input, right: right.input };
     wireFields();
 
     flagLabel = h('span', { class: 'flag-label' });
-    flagTip?.remove();
     flagTip = h('div', { class: 'flag-tip', role: 'tooltip' });
-    root.append(flagTip);
     const flagInfo = h('button', { class: 'flag-info', type: 'button', 'aria-expanded': 'false', onclick: () => setFlagTip(!flagTipOpen()) },
       icon('warn', 'flag-icon'), flagLabel, h('span', { class: 'flag-why' }, 'Why?', icon('chevron', 'flag-caret')));
-    flagEl = h('div', { class: 'flag', hidden: true }, h('div', { class: 'flag-pill' }, flagInfo));
-    confirmEl = h('div', { class: 'confirm', hidden: true });
+    flagEl = h('div', { class: 'flag', hidden: true }, flagInfo, flagTip);
+    confirmEl = h('div', { class: 'confirm', role: 'alert', hidden: true });
     cancelBtn = h('button', { class: 'btn secondary edit', type: 'button', hidden: true, onclick: () => { closeConfirm(); fields.mins.focus(); } }, 'Edit');
     submitBtn = h('button', { class: 'btn primary submit', type: 'button', onclick: onSubmitClick });
     setSubmitLabel('Submit');
@@ -515,14 +511,26 @@
       reqBox,
       h('div', { class: 'grid' },
         h('div', { class: 'full' }, time.el),
-        total.el, right.el),
+        right.el, total.el),
       formError,
       actionsEl));
     flagKey = null; flagReasons = [];
+    fitReqs();
     setFields(before || magic || (minTime > 0 || minAttempts > 0 || config.fixedAttempts
       ? { mins: config.minTime, total: config.minAttempts, right: config.minAttempts }
       : null));
     commitFields();
+  }
+
+  function fitReqs() {
+    const row = reqBox?.querySelector('.chips');
+    if (!row) return;
+    reqBox.classList.remove('tight', 'no-units');
+    if (!row.clientWidth) return;
+    for (const cls of ['tight', 'no-units']) {
+      if (row.scrollWidth <= row.clientWidth) break;
+      reqBox.classList.add(cls);
+    }
   }
 
   function readFields() {
@@ -539,7 +547,7 @@
       return;
     }
     const { mins = 0, total = 0, right = 0 } = values;
-    fields.mins.value = formatTime(mins);
+    fields.mins.value = mins > 0 ? formatTime(mins) : '';
     fields.total.value = config.fixedAttempts ? Number(config.minAttempts) : total;
     fields.right.value = config.rightLocked ? fields.total.value : Math.min(right, Number(fields.total.value));
     updateAccuracy();
@@ -584,11 +592,10 @@
     total.addEventListener('input', () => {
       total.value = clampInt(total.value, maxAttempts());
       if (config.rightLocked) right.value = total.value;
-      else if (Number(right.value) > Number(total.value)) right.value = total.value;
       updateAccuracy();
       changed();
     });
-    right.addEventListener('input', () => { right.value = clampInt(right.value, Number(total.value) || 0); updateAccuracy(); changed(); });
+    right.addEventListener('input', () => { right.value = clampInt(right.value, Number(total.value) || maxAttempts()); updateAccuracy(); changed(); });
   }
   let typingTimer = null;
   function changed() {
@@ -601,15 +608,14 @@
   function commitFields() {
     if (!fields || submitting) return;
     if (fields.mins.value) fields.mins.value = normalizeTime(fields.mins.value);
-    fields.right.value = config.rightLocked || !fields.total.value
-      ? fields.total.value
-      : Math.min(Number(fields.right.value) || 0, Number(fields.total.value));
+    if (config.rightLocked) fields.right.value = fields.total.value;
+    else if (fields.total.value && fields.right.value) fields.right.value = Math.min(Number(fields.right.value) || 0, Number(fields.total.value));
     updateAccuracy();
     clearTimeout(typingTimer);
     updateRequirements(true);
   }
 
-  const canSubmit = f => !submitting && (f.total >= 1 || config.mode === 'game') && reqs.every(r => r.met(f));
+  const canSubmit = f => !submitting && f.mins * 60 >= 1 - 1e-6 && (f.total >= 1 || config.mode === 'game') && reqs.every(r => r.met(f));
 
   function updateRequirements(flag) {
     const f = readFields();
@@ -674,33 +680,20 @@
     if (!reasons.length) return setFlagTip(false);
     const label = flagLevel === 'suspicious' ? 'Suspicious' : 'Unusual';
     flagEl.classList.toggle('suspicious', flagLevel === 'suspicious');
-    flagTip.classList.toggle('suspicious', flagLevel === 'suspicious');
     flagLabel.textContent = label;
-    flagTip.replaceChildren(
-      h('div', { class: 'flag-head' }, icon('warn', 'flag-icon'), `Why this looks ${label.toLowerCase()}`),
-      h('ul', {}, reasons.map(r => h('li', { text: r.text }))),
-      h('div', { class: 'flag-foot', text: 'You can still submit as is.' }));
+    flagTip.replaceChildren(h('ul', {}, reasons.map(r => h('li', { text: r.text }))));
   }
 
   const flagTipOpen = () => !!flagEl?.classList.contains('open');
   function setFlagTip(open) {
     if (!flagEl) return;
     flagEl.classList.toggle('open', open);
-    flagTip.classList.toggle('open', open);
     flagEl.querySelector('.flag-info')?.setAttribute('aria-expanded', String(open));
-    placeFlagTip();
-  }
-  function placeFlagTip() {
-    if (!flagTipOpen()) return;
-    const pill = flagEl.querySelector('.flag-pill').getBoundingClientRect();
-    flagTip.style.right = `${Math.max(8, innerWidth - pill.right)}px`;
-    flagTip.style.bottom = `${innerHeight - pill.top + 10}px`;
-    flagTip.style.maxHeight = `${Math.max(80, pill.top - 18)}px`;
   }
   const confirming = () => actionsEl?.classList.contains('confirming');
   function renderConfirm() {
-    confirmEl.replaceChildren(h('ul', {}, flagShown.filter(r => r.level === 'suspicious')
-      .map(r => h('li', {}, icon('warn', 'confirm-icon'), h('span', { text: r.text })))));
+    confirmEl.replaceChildren(h('div', { class: 'confirm-box' }, icon('warn', 'confirm-icon'),
+      h('ul', {}, flagShown.filter(r => r.level === 'suspicious').map(r => h('li', { text: r.text })))));
   }
   function openConfirm() {
     setFlagTip(false);
@@ -709,7 +702,7 @@
     confirmEl.hidden = false;
     cancelBtn.hidden = false;
     submitBtn.classList.add('anyway');
-    setSubmitLabel('Submit anyway', false, false);
+    setSubmitLabel('Submit anyway');
     cancelBtn.focus();
   }
   function closeConfirm() {
@@ -721,9 +714,13 @@
     setSubmitLabel('Submit');
   }
 
-  function setSubmitLabel(text, loading, withFree = true) {
-    const free = !loading && withFree && freeLeft();
-    submitBtn.replaceChildren(loading ? spinner('sm') : icon('send', 'btn-icon'), text, free ? h('span', { class: 'free', text: free }) : '');
+  const creditsLeft = () => (me && me.account.plan !== 'paid' && me.account.freeSubmitLimit != null
+    ? Math.max(0, me.account.freeSubmitLimit - (me.account.freeSubmitsUsed || 0)) : null);
+
+  function setSubmitLabel(text, loading) {
+    const left = !loading && text === 'Submit' ? creditsLeft() : null;
+    submitBtn.replaceChildren(loading ? spinner('sm') : '', text,
+      left != null ? h('span', { class: 'credits-left', text: `${left} ${left === 1 ? 'credit' : 'credits'} left` }) : '');
   }
 
   let reloadedExpired = false;
@@ -825,7 +822,6 @@
     await storage.set({
       [SUBMITTED_KEY]: {
         title: headerTitle.textContent,
-        meta: headerMeta.hidden ? '' : headerMeta.textContent,
         recent: b.recent || null,
         gradebook: b.gradebook ? {
           percent: b.gradebook.percent, durationSecs: b.gradebook.durationSecs,
@@ -839,7 +835,7 @@
   }
 
   function showSubmitted(s) {
-    setHeader(s.title || 'Hackemos', s.meta);
+    setHeader(s.title || 'Hackemos');
     const pill = resultPill(s);
     showMessage({
       name: 'result',
@@ -857,57 +853,61 @@
     [hidden] { display: none !important; }
 
     .root {
-      --primary: #00BFFF; --secondary: #8A2BE2; --violet: #b197fc;
-      --bg: #0a0a0b; --bg-raised: #121214; --bg-card: #161618;
-      --border: rgba(255,255,255,0.066); --border-hover: rgba(255,255,255,0.14);
+      --primary: #00BFFF; --button: #fff; --on-button: #0a0a0b; --primary-tint: rgba(0,191,255,0.1); --on-primary: #04121a;
+      --success: #34d399; --warning: #f5a524; --danger: #e24b4a;
       --text: #EEEEF2; --text-muted: #a9a9bb; --text-faint: #75758a;
-      --ok: #34d399; --bad: #f06a69; --warn: #f5a524;
-      --well: rgba(0,0,0,0.32);
+      --well: #050506; --shell: #0e0e10; --nested: rgba(255,255,255,0.035); --hover: rgba(255,255,255,0.06);
+      --line: rgba(255,255,255,0.08); --line-strong: rgba(255,255,255,0.14);
+      --control-border: rgba(255,255,255,0.22); --control-border-hover: rgba(255,255,255,0.32); --control-border-focus: rgba(255,255,255,0.6);
+      --focus-ring: rgba(0,191,255,0.5);
+      --radius-sm: 6px; --radius: 8px; --radius-lg: 12px; --radius-xl: 14px;
       --width: 392px;
-      --top: max(16px, 18vh); --bottom: 0px;
+      --top: max(16px, 18vh); --bottom: 0px; --shift: 0px;
       font-family: "Hackemos Space Grotesk", system-ui, sans-serif;
       font-size: 14px; line-height: 1.5; color: var(--text);
       -webkit-font-smoothing: antialiased;
+      user-select: none; -webkit-user-select: none;
     }
+    input { user-select: text; -webkit-user-select: text; }
     .root.compact { --width: 352px; }
     svg { display: block; fill: currentColor; flex-shrink: 0; }
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
     button { font: inherit; color: inherit; }
-    :focus-visible { outline: 2px solid rgba(0,191,255,0.6); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
     .root { --in: .36s; --out: .26s; --ease-in: cubic-bezier(.35,.15,.15,1); --ease-out: cubic-bezier(.4,0,.6,1); }
     .tab {
       position: fixed; right: 0; top: var(--top); z-index: 1;
       width: 34px; height: 86px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
-      background: var(--bg-raised); border: 1px solid var(--border-hover); border-right: 0;
-      border-radius: 14px 0 0 14px; cursor: pointer; touch-action: none;
+      background: var(--shell); border: 1px solid var(--line-strong); border-right: 0;
+      border-radius: var(--radius-xl) 0 0 var(--radius-xl); cursor: pointer; touch-action: none;
       box-shadow: 0 8px 22px rgba(0,0,0,0.3);
       transition: opacity .14s ease calc(var(--out) - .14s), background .15s;
     }
-    .defs { position: absolute; width: 0; height: 0; }
-    .tab-logo { width: 15px; height: 18px; }
+    .tab-logo { width: 15px; height: 18px; color: var(--primary); }
     .tab-icon { width: 11px; height: 11px; color: var(--text-muted); }
+    .tab:hover .tab-icon { color: var(--text); }
     .open .tab { opacity: 0; pointer-events: none; transition: opacity .1s ease, background .15s; }
-    .dragging .tab { cursor: grabbing; }
+    .dragging .tab, .dragging .head { cursor: grabbing; }
 
     .panel-wrap {
-      position: fixed; top: var(--top); right: 0;
+      position: fixed; top: calc(var(--top) - var(--shift)); right: 0;
       width: min(var(--width), calc(100vw - 20px));
       filter: drop-shadow(0 8px 11px rgba(0,0,0,0.3));
       visibility: hidden; transition: filter var(--out) var(--ease-out), visibility 0s linear var(--out);
     }
     .open .panel-wrap { filter: drop-shadow(0 18px 16px rgba(0,0,0,0.45)); visibility: visible; transition: filter var(--in) var(--ease-in); }
-    .up .panel-wrap { top: auto; bottom: var(--bottom); }
+    .up .panel-wrap { top: auto; bottom: calc(var(--bottom) - var(--shift)); }
     .panel {
-      display: flex; flex-direction: column; max-height: calc(100vh - var(--top) - 20px);
-      background: var(--bg-raised); border: 1px solid var(--border-hover); border-right: 0; border-radius: 14px 0 0 14px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-      clip-path: inset(0 0 calc(100% - 86px) calc(100% - 34px) round 14px 0 0 14px);
+      display: flex; flex-direction: column; max-height: calc(100vh - var(--top) + var(--shift) - 10px);
+      background: var(--shell); border: 1px solid var(--line-strong); border-right: 0; border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      clip-path: inset(var(--shift) 0 calc(100% - 86px - var(--shift)) calc(100% - 34px) round 14px 0 0 14px);
       transition: clip-path var(--out) var(--ease-out);
       position: relative;
     }
-    .up .panel { max-height: calc(100vh - var(--bottom) - 20px); clip-path: inset(calc(100% - 86px) 0 0 calc(100% - 34px) round 14px 0 0 14px); }
+    .up .panel { max-height: calc(100vh - var(--bottom) + var(--shift) - 10px); clip-path: inset(calc(100% - 86px - var(--shift)) 0 var(--shift) calc(100% - 34px) round 14px 0 0 14px); }
     .open .panel { clip-path: inset(0 0 0 0 round 14px 0 0 14px); transition: clip-path var(--in) var(--ease-in); }
     .panel > * { opacity: 0; transition: opacity .1s ease; }
     .open .panel > * { opacity: 1; transition: opacity .22s ease .1s; }
@@ -915,143 +915,156 @@
       .tab, .open .tab, .panel-wrap, .panel, .open .panel, .panel > *, .open .panel > * { transition: none; }
     }
 
-    .head { display: flex; align-items: flex-start; gap: 18px; padding: 16px 10px 14px 16px; border-bottom: 1px solid var(--border); }
-    .head-logo { width: 37px; height: 44px; }
+    .head { display: flex; align-items: center; gap: 14px; cursor: grab; touch-action: none; padding: clamp(12px, 2.2vh, 16px) 12px clamp(11px, 1.9vh, 14px) 18px; border-bottom: 1px solid var(--line); }
+    .head-logo { width: 22px; height: 26px; color: var(--primary); }
     .close {
-      width: 30px; height: 30px; margin: -3px 0 0 auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-      background: none; border: 0; border-radius: 8px; color: var(--text-muted); cursor: pointer;
+      width: 30px; height: 30px; margin: -4px 0 -4px auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      background: none; border: 0; border-radius: var(--radius); color: var(--text-muted); cursor: pointer;
+      transition: color .15s;
     }
     .close:hover { color: var(--text); }
     .close-icon { width: 12px; height: 12px; }
-    .head-text { flex: 1; min-width: 0; }
-    .title { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; overflow-wrap: anywhere; }
-    .meta { margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
-    .solo .head-text { align-self: center; }
-    .solo .title { font-size: 22px; }
+    .head-text { flex: 1; min-width: 0; align-self: center; }
+    .title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
 
-    .body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .body { padding: clamp(12px, 1.8vh, 14px) 18px clamp(14px, 2.4vh, 18px); overflow-y: auto; display: flex; flex-direction: column; gap: clamp(12px, 2.2vh, 16px); }
 
-    .loading { min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-muted); font-size: 13px; }
+    .loading { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-muted); font-size: 13px; }
     .spinner {
-      display: inline-block; width: 24px; height: 24px; border-radius: 50%;
-      border: 2.5px solid rgba(255,255,255,0.08); border-top-color: var(--primary);
+      display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+      border: 2.5px solid var(--line); border-top-color: var(--primary);
       animation: spin .7s linear infinite;
     }
     .spinner.sm { width: 13px; height: 13px; border-width: 2px; border-top-color: currentColor; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .reqs { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px; background: rgba(5,5,6,0.6); border: 1px solid var(--border); border-radius: 10px; }
+    .reqs { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); }
     .reqs-label { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }
+    .reqs.tight .chips { gap: 4px; }
+    .reqs.tight .chip { padding: 3px 8px; gap: 5px; }
+    .reqs.no-units .unit { display: none; }
     .chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid var(--border);
-      transition: color .15s, background .15s, border-color .15s;
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+      color: var(--text); background: var(--nested); border: 1px solid var(--line);
     }
     .chip-state { width: 11px; height: 11px; }
-    .chip.met { color: var(--ok); background: rgba(23,138,92,0.1); border-color: rgba(23,138,92,0.3); }
-    .chip.unmet { color: var(--bad); background: rgba(226,75,74,0.08); border-color: rgba(226,75,74,0.28); }
-    .compact .unit { display: none; }
-    .form { display: flex; flex-direction: column; gap: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+    .chip.met .chip-state { color: var(--primary); }
+    .chip.unmet .chip-state { color: var(--danger); }
+    .form { display: flex; flex-direction: column; gap: clamp(13px, 2.4vh, 18px); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(11px, 2vh, 14px) 10px; }
     .full { grid-column: 1 / -1; }
     .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .label { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
-    .accuracy { margin-left: 6px; font-variant-numeric: tabular-nums; }
+    .accuracy { margin-left: 6px; font-variant-numeric: tabular-nums; transition: color .2s; }
     .input {
-      display: flex; align-items: center; background: var(--well); border: 1px solid var(--border); border-radius: 9px;
-      transition: border-color .15s, box-shadow .15s;
+      display: flex; align-items: center; background: var(--well); border: 1px solid var(--control-border); border-radius: var(--radius);
+      transition: border-color .15s;
     }
     .input-icon { width: 12px; height: 12px; margin-left: 12px; color: var(--text-faint); pointer-events: none; }
-    .input:focus-within .input-icon { color: var(--text-muted); }
-    .input:hover { border-color: var(--border-hover); }
-    .input:focus-within { border-color: rgba(0,191,255,0.3); }
+    .input:hover { border-color: var(--control-border-hover); }
+    .input:focus-within { border-color: var(--control-border-focus); }
     input:focus, input:focus-visible { outline: none; }
     input {
-      width: 100%; min-width: 0; padding: 9px 12px 9px 10px; background: transparent; border: 0; outline: none;
+      width: 100%; min-width: 0; padding: clamp(7px, 1.2vh, 9px) 12px clamp(7px, 1.2vh, 9px) 10px; background: transparent; border: 0; outline: none;
       font: inherit; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: .02em;
     }
     input::placeholder { color: var(--text-faint); }
     input:disabled { color: var(--text-muted); cursor: not-allowed; }
     .actions, .form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .form-actions { padding-top: 12px; border-top: 1px solid var(--border); }
-    .form-actions .submit { order: 1; flex: 1; }
-    .form-actions .edit { order: 2; flex: 1; }
-    .form-actions .flag { order: 3; }
+    .form-actions { padding-top: clamp(12px, 2.1vh, 16px); border-top: 1px solid var(--line); row-gap: 12px; }
+    .form-actions:has(.flag:not([hidden])) { padding-top: 0; border-top: 0; }
+    .form-actions .flag, .form-actions .confirm { order: 0; }
+    .form-actions .edit { order: 1; flex: 1 1 0; }
+    .form-actions .submit { order: 2; flex: 1 1 0; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 7px 15px; min-height: 34px; border-radius: 9px; cursor: pointer;
-      font-size: 13px; font-weight: 700; text-decoration: none !important; border: 1px solid transparent;
-      transition: background .15s, border-color .15s, color .15s, opacity .15s;
+      padding: 9px 18px; min-height: 38px; border-radius: var(--radius); cursor: pointer;
+      font-size: 13px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; text-decoration: none !important;
+      border: 1px solid; transition: background .15s, border-color .15s, color .15s;
     }
-    .btn.primary { background: var(--primary); border-color: var(--primary); color: #04121a; }
-    .btn.primary:hover:not(:disabled) { background: #33ccff; }
-    .btn.secondary { background: transparent; border-color: var(--secondary); color: #a78bfa; }
-    .btn.secondary:hover { background: rgba(138,43,226,0.1); }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
+    .btn.primary:hover:not(:disabled) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .btn.secondary { background: transparent; border-color: var(--control-border); color: var(--text); }
+    .btn.secondary:hover:not(:disabled) { background: var(--hover); border-color: var(--control-border-focus); color: var(--text); }
+    .btn:disabled { background: var(--nested); border-color: var(--line); color: var(--text-muted); opacity: .7; cursor: not-allowed; }
     .btn:active:not(:disabled) { filter: brightness(0.86); }
-    .btn-icon { width: 12px; height: 12px; }
-    .submit { min-width: 100px; }
-    .submit .free { margin-left: 2px; padding: 1px 8px; border-radius: 999px; background: rgba(4,18,26,0.14); font-size: 11.5px; font-weight: 600; }
-    .message .upgrade-actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 230px; margin-left: auto; margin-right: auto; gap: 8px; }
-    .upgrade .amount { color: var(--primary); }
-    .btn.topup { background: transparent; border-color: rgba(255,255,255,0.14); color: var(--text-muted); font-weight: 600; }
-    .btn.topup:hover { border-color: rgba(255,255,255,0.28); color: var(--text); }
-    .btn.anyway { background: transparent; border-color: rgba(226,75,74,0.45); color: var(--bad); }
-    .btn.anyway:hover:not(:disabled) { background: rgba(226,75,74,0.1); }
-    .flag { --flag: var(--warn); position: relative; margin-left: auto; }
-    .flag-tip { --flag: var(--warn); }
-    .flag.suspicious, .flag-tip.suspicious { --flag: #f05252; }
-    .flag-pill { height: 34px; display: inline-flex; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
-    .flag-info { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; background: none; border: 0; cursor: pointer; font-size: 13px; font-weight: 500; }
-    .flag-icon { width: 12px; height: 12px; color: var(--flag); }
-    .flag-why { font-size: 12px; font-weight: 400; color: var(--text-faint); }
-    .flag.open .flag-why, .flag-info:hover .flag-why { color: var(--text-muted); }
-    .flag-why { display: inline-flex; align-items: center; gap: 5px; }
-    .compact .flag-why { font-size: 0; gap: 0; }
-    .flag-caret { width: 9px; height: 9px; transform: rotate(180deg); }
-    .flag.open .flag-caret { transform: none; }
-    .flag-tip {
-      position: fixed; z-index: 2; overflow-y: auto;
-      width: max-content; max-width: min(300px, calc(100vw - 80px));
-      padding: 12px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.5); font-size: 12px; color: var(--text-muted);
-      opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .12s, transform .12s, visibility .12s;
-    }
-    .flag-tip.open { opacity: 1; visibility: visible; transform: none; }
-    .flag-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; font-size: 13px; color: var(--text); }
-    .flag-tip ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
-    .flag-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; }
-    .confirm { flex: 1 1 100%; font-size: 13px; }
-    .confirm ul { list-style: none; display: flex; flex-direction: column; gap: 8px; padding: 11px 14px; background: rgba(240,82,82,0.06); border: 1px solid rgba(240,82,82,0.22); border-radius: 10px; }
-    .confirm li { display: flex; gap: 10px; }
-    .confirm-icon { width: 12px; height: 12px; margin-top: 4px; color: #f05252; }
-    .confirming .flag, .submitting .flag { display: none; }
+    .btn.anyway:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: var(--text); }
+    .submit { min-width: 96px; }
+    .credits-left { padding: 2px 8px; border-radius: 999px; background: rgba(4,18,26,0.14); font-size: 11.5px; font-weight: 600; }
+    .btn:disabled .credits-left { background: var(--line); }
 
-    .inline-error { font-size: 13px; color: var(--bad); }
+    .flag { --flag: var(--warning); flex: 1 1 100%; margin-bottom: 8px; border-radius: var(--radius); background: var(--well); border: 1px solid var(--line); overflow: hidden; }
+    .flag.suspicious { --flag: var(--danger); }
+    .flag-info {
+      display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 10px 14px;
+      background: none; border: 0; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text); text-align: left;
+    }
+    .flag-info:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+    .flag-icon { width: 12px; height: 12px; color: var(--flag); }
+    .flag-label { font-weight: 600; }
+    .flag-why { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-faint); transition: color .15s; }
+    .flag.open .flag-why, .flag-info:hover .flag-why { color: var(--text-muted); }
+    .flag-caret { width: 9px; height: 9px; transition: transform .15s; }
+    .flag.open .flag-caret { transform: rotate(180deg); }
+    .flag-tip { display: none; padding: 0 14px 14px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+    .flag.open .flag-tip { display: block; }
+    .flag-tip ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+    .flag-tip li::marker { color: var(--text-faint); }
+    .confirm { flex: 1 1 100%; font-size: 13px; color: var(--text); animation: confirmIn .18s ease; }
+    .confirm-box { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; padding: 11px 14px; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); }
+    .confirm-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .confirm-icon { width: 12px; height: 12px; margin-top: 4px; color: var(--danger); }
+    .confirming .flag, .submitting .flag { display: none; }
+    @keyframes confirmIn { from { opacity: 0; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .confirm { animation: none; } }
+
+    .inline-error { font-size: 13px; color: var(--text); }
     .inline-error.info { color: var(--text-muted); }
-    .message { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 14px 6px 6px; }
+    .message { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 12px 6px 4px; }
     .message h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-    .message p { font-size: 13px; color: var(--text-muted); max-width: 360px; }
-    .message .actions { justify-content: center; margin-top: 6px; }
-    .message-icon { width: 26px; height: 26px; color: var(--text-muted); }
+    .message p { font-size: 13px; color: var(--text-muted); max-width: 320px; }
+    .message .actions { justify-content: center; margin-top: 8px; }
+    .message-icon { width: 24px; height: 24px; color: var(--text-muted); }
+    .message.ok .message-icon { color: var(--primary); }
+    .message.error .message-icon { color: var(--danger); }
+    .message.warn .message-icon { color: var(--warning); }
     .message .result-pill {
-      padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      padding: 5px 13px; border-radius: 999px; background: var(--nested); border: 1px solid var(--line);
       font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .result-pct { font-weight: 600; }
-    .message.ok .message-icon { color: var(--ok); }
-    .message.error .message-icon { color: var(--bad); }
-    .message.warn .message-icon { color: var(--warn); }
     .muted { color: var(--text-faint) !important; font-size: 12px !important; }
     .support { font-size: 12px !important; margin-top: 4px; }
+
+    .upgrade { gap: 16px; padding-top: 6px; }
+    .upgrade .sub { margin-top: -8px; }
+    .plan-card {
+      width: 100%; display: flex; flex-direction: column; gap: 16px; padding: 18px; text-align: left;
+      border-radius: var(--radius-xl); border: 1.5px solid var(--primary); background: var(--shell);
+    }
+    .plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .plan-name { font-size: 15px; font-weight: 700; }
     .price { display: flex; align-items: baseline; gap: 6px; }
-    .amount { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+    .amount { font-size: 26px; font-weight: 700; line-height: 1; color: var(--text); }
+    .once { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .plan-card .btn { width: 100%; padding-top: 11px; padding-bottom: 11px; }
+    .pack {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: -4px; padding: 12px 16px; border-radius: var(--radius-lg); cursor: pointer;
+      background: var(--nested); border: 1px solid var(--line);
+      font-size: 13px; color: var(--text-muted); transition: border-color .15s, color .15s;
+    }
+    .pack:hover { border-color: var(--line-strong); color: var(--text); }
+    .pack-price { font-weight: 600; color: var(--text); }
   `;
 
   async function start() {
-    const { injectEnabled, injectLocked, features, tabTop, account, accountAt } = await storage.get(
-      ['injectEnabled', 'injectLocked', 'features', 'tabTop', 'account', 'accountAt']);
+    const { injectEnabled, injectLocked, features, tabTop, tabDown: down, account, accountAt } = await storage.get(
+      ['injectEnabled', 'injectLocked', 'features', 'tabTop', 'tabDown', 'account', 'accountAt']);
+    tabDown = down === true;
     tabFrac = typeof tabTop === 'number' && tabTop >= 0 && tabTop <= 1 ? tabTop : null;
     if (!accountAt || Date.now() - accountAt > 10 * 60 * 1000) void api('GET', '/api/ext/me');
     if (account?.deletionAt) return;
@@ -1105,20 +1118,10 @@
     ring.removeAttribute('viewBox');
     ring.setAttribute('class', 'hackemos-submitted-ring');
     ring.style.cssText = 'position:absolute;z-index:1;pointer-events:none;overflow:visible;';
-    const grad = document.createElementNS(SVG_NS, 'linearGradient');
-    grad.id = 'hackemos-submitted-gradient';
-    grad.append(...[['0%', '#A855F7'], ['50%', '#3B82F6'], ['100%', '#00C8FF']].map(([offset, color]) => {
-      const stop = document.createElementNS(SVG_NS, 'stop');
-      stop.setAttribute('offset', offset);
-      stop.setAttribute('stop-color', color);
-      return stop;
-    }));
-    const defs = document.createElementNS(SVG_NS, 'defs');
-    defs.append(grad);
     const rect = document.createElementNS(SVG_NS, 'rect');
-    Object.entries({ x: STROKE / 2, y: STROKE / 2, rx: RADIUS, fill: 'none', stroke: 'url(#hackemos-submitted-gradient)', 'stroke-width': STROKE })
+    Object.entries({ x: STROKE / 2, y: STROKE / 2, rx: RADIUS, fill: 'none', stroke: '#00BFFF', 'stroke-width': STROKE })
       .forEach(([k, v]) => rect.setAttribute(k, v));
-    ring.append(defs, rect);
+    ring.append(rect);
     box.append(ring);
     const place = () => {
       const b = box.getBoundingClientRect(), r = row.getBoundingClientRect();

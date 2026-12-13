@@ -103,7 +103,10 @@ async function setLimitState(account) {
     && (account.freeSubmitsUsed || 0) >= account.freeSubmitLimit;
   await chrome.storage.local.set({ injectLocked: out });
   await chrome.action.setBadgeText({ text: out ? '!' : '' });
-  if (out) await chrome.action.setBadgeBackgroundColor({ color: '#8A2BE2' });
+  if (out) {
+    await chrome.action.setBadgeBackgroundColor({ color: '#f5a524' });
+    await chrome.action.setBadgeTextColor?.({ color: '#04121a' });
+  }
 }
 
 const REF_COOKIE = { url: API_BASE + '/', name: 'hk_ref' };
