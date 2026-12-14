@@ -532,7 +532,7 @@
   }
 
   let writtenStatus = {};
-  const WRITTEN_LABELS = { ai: 'AI answer', key: 'Matches key', edited: 'Edited' };
+  const WRITTEN_LABELS = { ai: 'AI answer', key: 'Matches key word for word', edited: 'Edited' };
 
   function writtenRow() {
     const list = config.written;
@@ -545,7 +545,8 @@
   }
 
   function writtenState(position) {
-    return h('span', { class: 'written-state', text: WRITTEN_LABELS[writtenStatus[position] || 'ai'] });
+    const state = writtenStatus[position] || 'ai';
+    return h('span', { class: 'written-state' }, state === 'key' && icon('warn', 'written-state-icon'), h('span', { text: WRITTEN_LABELS[state] }));
   }
 
   function showWritten() {
@@ -1039,8 +1040,8 @@
     .written-text:focus { border-color: var(--control-border-focus); }
     .written-text.invalid { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
     .written-state { font-size: 11.5px; color: var(--text-muted); }
-    .written-item.is-flagged { border-color: color-mix(in srgb, var(--warning) 40%, var(--line)); }
-    .written-item.is-flagged .written-state { color: var(--warning); }
+    .written-state { display: inline-flex; align-items: center; gap: 6px; }
+    .written-state-icon { width: 11px; height: 11px; color: var(--warning); }
     .written .form-actions .btn { flex: 1 1 0; }
     .loading { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-muted); font-size: 13px; }
     .spinner {
