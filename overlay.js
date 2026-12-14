@@ -532,7 +532,7 @@
   }
 
   let writtenStatus = {};
-  const WRITTEN_LABELS = { ai: 'AI answer', key: 'Matches key word for word', edited: 'Edited' };
+  const WRITTEN_LABELS = { ai: 'AI answer', key: 'Matches key word for word', edited: 'Edited', reworded: 'Reworded', teacher: 'From answer key' };
 
   function writtenRow() {
     const list = config.written;
@@ -551,7 +551,7 @@
 
   function showWritten() {
     const items = config.written.map(w => {
-      writtenStatus[w.position] ??= w.paraphrase ? 'key' : 'ai';
+      writtenStatus[w.position] ??= w.paraphrase ? 'key' : w.from === 'reworded' ? 'reworded' : w.from === 'key' ? 'teacher' : 'ai';
       const text = h('textarea', { class: 'written-text', rows: 3, maxlength: 500, 'aria-label': 'Answer' });
       text.value = w.text;
       const state = h('span', {}, writtenState(w.position));
@@ -568,6 +568,9 @@
         if (!reply.body?.success) { if (!showGate(reply)) setError(reply.body?.message || "Couldn't save that answer."); return false; }
         setError('');
         config.written = reply.body.written;
+        config.maxRight = Number.isInteger(reply.body.maxRight) ? reply.body.maxRight : null;
+        if (config.maxRight !== null && Number(fields.right.value) > config.maxRight) fields.right.value = config.maxRight;
+        updateAccuracy();
         return true;
       };
       const save = () => {
@@ -580,8 +583,8 @@
       };
       text.addEventListener('input', () => { setState('edited'); setError(''); fit(); });
       text.addEventListener('blur', save);
-      const setText = value => { text.value = value; setError(''); setState('edited'); el.classList.remove('is-flagged'); fit(); };
-      return { save, fit, setText, position: w.position, el };
+      const setText = value => { text.value = value; setError(''); setState('reworded'); el.classList.remove('is-flagged'); fit(); };
+      return { save, fit, setText, setError, position: w.position, el };
     });
     const done = button('Done', async () => {
       done.disabled = true;
@@ -603,8 +606,17 @@
           return;
         }
         config.written = reply.body.written;
-        for (const w of reply.body.written) if (flagged.has(w.position)) items.find(i => i.position === w.position)?.setText(w.text);
-        reword.remove();
+        // Reworded answers no longer match the key, so fewer can be correct.
+        config.maxRight = Number.isInteger(reply.body.maxRight) ? reply.body.maxRight : null;
+        if (config.maxRight !== null && Number(fields.right.value) > config.maxRight) fields.right.value = config.maxRight;
+        updateAccuracy();
+        for (const w of reply.body.written) {
+          if (!flagged.has(w.position)) continue;
+          const item = items.find(i => i.position === w.position);
+          if (w.paraphrase) item?.setError("Couldn't reword this one. Try again.");
+          else item?.setText(w.text);
+        }
+        if (!reply.body.written.some(w => w.paraphrase)) reword.remove();
       }, 'secondary');
       actions.unshift(reword);
     }
@@ -630,7 +642,7 @@
   function readFields() {
     const [m, s] = normalizeTime(fields.mins.value).split(':').map(Number);
     const total = Number(fields.total.value) || 0;
-    const right = Math.min(Number(fields.right.value) || 0, total);
+    const right = Math.min(Number(fields.right.value) || 0, total, Number.isInteger(config.maxRight) ? config.maxRight : Infinity);
     return { mins: m + s / 60, total, right, score: total > 0 ? right / total * 100 : 0 };
   }
 
