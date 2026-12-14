@@ -353,7 +353,12 @@
 
   function showLoading() {
     setHeader(isAssignment() ? 'Assignment' : 'Activity');
-    show('loading', h('div', { class: 'loading' }, spinner(), h('span', { text: isAssignment() ? 'Loading assignment…' : 'Loading activity…' })));
+    const path = location.pathname;
+    const label = h('span', { text: /^\/grammar\/quiz\//.test(path) ? 'AI is generating answers (key unavailable)…' : isAssignment() ? 'Loading assignment…' : 'Loading activity…' });
+    show('loading', h('div', { class: 'loading' }, spinner(), label));
+    if (/^\/(grammar|assignment)\//.test(path)) {
+      setTimeout(() => { if (view === 'loading' && label.isConnected) label.textContent = 'AI is generating answers (key unavailable)…'; }, 4000);
+    }
   }
 
   function showMessage({ name = 'gate', kind = 'info', title, text, extra, actions = [], support = false }) {
@@ -456,6 +461,7 @@
       }
       config = reply.body.config;
       magic = reply.body.magic;
+      writtenStatus = {};
       showForm(keep);
     } finally {
       busy = false;
@@ -484,6 +490,8 @@
     if (minTime > 0) reqs.push({ key: 'time', value: formatTime(minTime), unit: 'time', met: f => f.mins + 1e-6 >= minTime });
     if (minAttempts > 0) reqs.push({ key: 'attempts', value: minAttempts, unit: 'attempts', met: f => f.total >= minAttempts });
     if (minScore > 0) reqs.push({ key: 'score', value: `${minScore}%`, unit: 'score', met: f => f.score + 1e-6 >= minScore });
+    const timeLimit = Number(config.timeLimit) || 0;
+    if (timeLimit > 0) reqs.push({ key: 'limit', value: formatTime(timeLimit), unit: 'max', met: f => f.mins <= timeLimit + 1e-6 });
     reqBox = reqs.length ? h('div', { class: 'reqs' }, h('span', { class: 'reqs-label', text: 'Required' }),
       h('div', { class: 'chips' }, reqs.map(r => h('span', { class: 'chip unmet', 'data-req': r.key, title: `${r.value} ${r.unit}` },
         icon('cross', 'chip-state'), h('span', {}, `${r.value} `, h('span', { class: 'unit', text: r.unit })))))) : null;
@@ -512,6 +520,7 @@
       h('div', { class: 'grid' },
         h('div', { class: 'full' }, time.el),
         right.el, total.el),
+      writtenRow(),
       formError,
       actionsEl));
     flagKey = null; flagReasons = [];
@@ -520,6 +529,90 @@
       ? { mins: config.minTime, total: config.minAttempts, right: config.minAttempts }
       : null));
     commitFields();
+  }
+
+  let writtenStatus = {};
+  const WRITTEN_LABELS = { ai: 'AI answer', key: 'Matches key', edited: 'Edited' };
+
+  function writtenRow() {
+    const list = config.written;
+    if (!list?.length) return null;
+    return h('div', { class: 'written-row' },
+      h('div', { class: 'written-row-text' },
+        h('span', { class: 'written-row-title', text: `${list.length} unchecked answer${list.length === 1 ? '' : 's'}` }),
+        h('span', { class: 'written-row-sub', text: 'Your teacher may grade these by hand' })),
+      button('Review', showWritten, 'secondary'));
+  }
+
+  function writtenState(position) {
+    return h('span', { class: 'written-state', text: WRITTEN_LABELS[writtenStatus[position] || 'ai'] });
+  }
+
+  function showWritten() {
+    const items = config.written.map(w => {
+      writtenStatus[w.position] ??= w.paraphrase ? 'key' : 'ai';
+      const text = h('textarea', { class: 'written-text', rows: 3, maxlength: 500, 'aria-label': 'Answer' });
+      text.value = w.text;
+      const state = h('span', {}, writtenState(w.position));
+      const setState = key => { writtenStatus[w.position] = key; state.replaceChildren(writtenState(w.position)); };
+      const error = h('p', { class: 'inline-error', role: 'alert', hidden: true });
+      const setError = message => { error.textContent = message || ''; error.hidden = !message; text.classList.toggle('invalid', !!message); };
+      const el = h('div', { class: `written-item${w.paraphrase ? ' is-flagged' : ''}` },
+        h('p', { class: 'written-q', text: w.question || `Question ${w.position + 1}` }),
+        text, error, state);
+      const fit = () => { text.style.height = 'auto'; text.style.height = `${text.scrollHeight + 2}px`; };
+      let pending = null;
+      const post = async value => {
+        const reply = await api('POST', '/api/ext/written', { lessonId: config.lessonId, position: w.position, text: value });
+        if (!reply.body?.success) { if (!showGate(reply)) setError(reply.body?.message || "Couldn't save that answer."); return false; }
+        setError('');
+        config.written = reply.body.written;
+        return true;
+      };
+      const save = () => {
+        const value = text.value.trim();
+        if (pending?.value === value) return pending.done;
+        const saved = config.written.find(x => x.position === w.position);
+        if (!value || saved?.text === value) return Promise.resolve(true);
+        pending = { value, done: post(value).finally(() => { pending = null; }) };
+        return pending.done;
+      };
+      text.addEventListener('input', () => { setState('edited'); setError(''); fit(); });
+      text.addEventListener('blur', save);
+      const setText = value => { text.value = value; setError(''); setState('edited'); el.classList.remove('is-flagged'); fit(); };
+      return { save, fit, setText, position: w.position, el };
+    });
+    const done = button('Done', async () => {
+      done.disabled = true;
+      const saved = await Promise.all(items.map(i => i.save()));
+      done.disabled = false;
+      if (saved.every(Boolean)) showForm(true);
+    });
+    const rewordError = h('p', { class: 'inline-error', role: 'alert', hidden: true });
+    const actions = [done];
+    if (config.written.some(w => w.paraphrase)) {
+      const reword = button('Paraphrase', async () => {
+        const flagged = new Set(config.written.filter(w => w.paraphrase).map(w => w.position));
+        reword.disabled = true;
+        rewordError.hidden = true;
+        const reply = await api('POST', '/api/ext/paraphrase', { lessonId: config.lessonId });
+        reword.disabled = false;
+        if (!reply.body?.success) {
+          if (!showGate(reply)) { rewordError.textContent = reply.body?.message || "Couldn't reword the answers."; rewordError.hidden = false; }
+          return;
+        }
+        config.written = reply.body.written;
+        for (const w of reply.body.written) if (flagged.has(w.position)) items.find(i => i.position === w.position)?.setText(w.text);
+        reword.remove();
+      }, 'secondary');
+      actions.unshift(reword);
+    }
+    setHeader('Unchecked answers');
+    show('written', h('div', { class: 'form written' },
+      ...items.map(i => i.el),
+      rewordError,
+      h('div', { class: 'form-actions' }, ...actions)));
+    items.forEach(i => i.fit());
   }
 
   function fitReqs() {
@@ -549,7 +642,8 @@
     const { mins = 0, total = 0, right = 0 } = values;
     fields.mins.value = mins > 0 ? formatTime(mins) : '';
     fields.total.value = config.fixedAttempts ? Number(config.minAttempts) : total;
-    fields.right.value = config.rightLocked ? fields.total.value : Math.min(right, Number(fields.total.value));
+    fields.right.value = config.rightLocked ? fields.total.value
+      : Math.min(right, Number(fields.total.value), Number.isInteger(config.maxRight) ? config.maxRight : Infinity);
     updateAccuracy();
   }
 
@@ -595,7 +689,7 @@
       updateAccuracy();
       changed();
     });
-    right.addEventListener('input', () => { right.value = clampInt(right.value, Number(total.value) || maxAttempts()); updateAccuracy(); changed(); });
+    right.addEventListener('input', () => { right.value = clampInt(right.value, Math.min(Number(total.value) || maxAttempts(), Number.isInteger(config.maxRight) ? config.maxRight : Infinity)); updateAccuracy(); changed(); });
   }
   let typingTimer = null;
   function changed() {
@@ -929,6 +1023,25 @@
 
     .body { padding: clamp(12px, 1.8vh, 14px) 18px clamp(14px, 2.4vh, 18px); overflow-y: auto; display: flex; flex-direction: column; gap: clamp(12px, 2.2vh, 16px); }
 
+    .written-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); }
+    .written-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .written-row-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .written-row-sub { font-size: 11.5px; color: var(--text-muted); }
+    .written-row .btn { min-height: 32px; padding: 6px 14px; font-size: 12px; }
+    .written-item { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); }
+    .written-q { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+    .written-text {
+      width: 100%; box-sizing: border-box; min-height: 60px; resize: vertical; padding: 8px 10px;
+      font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text);
+      background: var(--shell); border: 1px solid var(--control-border); border-radius: var(--radius); outline: none;
+    }
+    .written-text:hover { border-color: var(--control-border-hover); }
+    .written-text:focus { border-color: var(--control-border-focus); }
+    .written-text.invalid { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+    .written-state { font-size: 11.5px; color: var(--text-muted); }
+    .written-item.is-flagged { border-color: color-mix(in srgb, var(--warning) 40%, var(--line)); }
+    .written-item.is-flagged .written-state { color: var(--warning); }
+    .written .form-actions .btn { flex: 1 1 0; }
     .loading { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-muted); font-size: 13px; }
     .spinner {
       display: inline-block; width: 26px; height: 26px; border-radius: 50%;

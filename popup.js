@@ -213,16 +213,16 @@ function plan(me) {
   const left = Math.max(0, account.freeSubmitLimit - account.freeSubmitsUsed);
   const out = left === 0;
   const url = me.upgradeUrl || 'https://app.hackemos.com/?upgrade=1';
+  const more = !me.paused && out && me.referral ? [moreRow('Invite a classmate', `+${me.referral.bonus} credits`, referUrl(me))] : [];
   return h('section', { class: 'plan' },
     h('div', { class: 'plan-row' },
       stat(left.toLocaleString(), 'Credits left', `credits${out ? ' is-out' : left === 1 ? ' is-last' : ''}`),
       !me.paused && link('Upgrade', url, `btn ${out ? 'primary' : 'secondary'}`)),
-    !me.paused && out && me.pack && me.packUrl && h('a', { class: 'pack', href: me.packUrl, target: '_blank', rel: 'noopener' },
-      h('span', { text: `+${me.pack.submits} credits` }), h('span', { class: 'pack-price', text: me.pack.label })));
+    more.length > 0 && h('div', { class: 'more' }, more));
 }
 
-const inviteRow = me => h('a', { class: 'pack invite', href: referUrl(me), target: '_blank', rel: 'noopener' },
-  h('span', { text: 'Invite a classmate' }), h('span', { class: 'pack-price', text: `+${me.referral.bonus} credits` }));
+const moreRow = (label, value, href) => h('a', { class: 'more-row', href, target: '_blank', rel: 'noopener' },
+  h('span', { text: label }), h('span', { class: 'more-value', text: value }), icon('chevron'));
 
 function deletionNotice(at) {
   const button = h('button', { class: 'btn primary', type: 'button', text: 'Restore account' });
@@ -269,6 +269,7 @@ function redeem() {
 const referUrl = me => me.referUrl || 'https://app.hackemos.com/invite';
 
 const ICONS = {
+  chevron: ['0 0 320 512', 'M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z'],
   layers: ['0 0 576 512', 'M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z'],
   wand: ['0 0 576 512', 'M234.7 42.7L197 56.8c-3 1.1-5 4-5 7.2s2 6.1 5 7.2l37.7 14.1L248.8 123c1.1 3 4 5 7.2 5s6.1-2 7.2-5l14.1-37.7L315 71.2c3-1.1 5-4 5-7.2s-2-6.1-5-7.2L277.3 42.7 263.2 5c-1.1-3-4-5-7.2-5s-6.1 2-7.2 5L234.7 42.7zM46.1 395.4c-18.7 18.7-18.7 49.1 0 67.9l34.6 34.6c18.7 18.7 49.1 18.7 67.9 0L529.9 116.5c18.7-18.7 18.7-49.1 0-67.9L495.3 14.1c-18.7-18.7-49.1-18.7-67.9 0L46.1 395.4zM484.6 82.6l-105 105-23.3-23.3 105-105 23.3 23.3zM7.5 117.2C3 118.9 0 123.2 0 128s3 9.1 7.5 10.8L64 160l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L128 160l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L128 96 106.8 39.5C105.1 35 100.8 32 96 32s-9.1 3-10.8 7.5L64 96 7.5 117.2zm352 256c-4.5 1.7-7.5 6-7.5 10.8s3 9.1 7.5 10.8L416 416l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L480 416l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L480 352l-21.2-56.5c-1.7-4.5-6-7.5-10.8-7.5s-9.1 3-10.8 7.5L416 352l-56.5 21.2z'],
   warn: ['0 0 512 512', 'M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z'],
@@ -348,7 +349,7 @@ async function renderAccount(me, ...top) {
     identity(account),
     plan(me),
     me.canRedeem && !me.paused ? await redeemSection() : '',
-    outOfSubmits(account) ? (me.referral && !me.paused ? inviteRow(me) : '') : h('section', { class: 'settings' }, await injectToggle(), ...(me.prefs ? prefToggles(me.prefs) : [])),
+    outOfSubmits(account) ? '' : h('section', { class: 'settings' }, await injectToggle(), ...(me.prefs ? prefToggles(me.prefs) : [])),
     h('footer', { class: 'foot' },
       link('Settings', me.settingsUrl || 'https://app.hackemos.com/settings'),
       me.referral && !me.paused && !outOfSubmits(account) && link('Invite a classmate', referUrl(me)),
