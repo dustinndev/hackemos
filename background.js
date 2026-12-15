@@ -101,7 +101,6 @@ async function setLimitState(account) {
   if (!account) return;
   const out = account.plan !== 'paid' && account.freeSubmitLimit != null
     && (account.freeSubmitsUsed || 0) >= account.freeSubmitLimit;
-  await chrome.storage.local.set({ injectLocked: out });
   await chrome.action.setBadgeText({ text: out ? '!' : '' });
   if (out) {
     await chrome.action.setBadgeBackgroundColor({ color: '#f5a524' });
@@ -149,7 +148,7 @@ async function afterReply(path, data, session) {
     if (account) await setLimitState({ ...account, freeSubmitsUsed: Math.max(account.freeSubmitsUsed || 0, account.freeSubmitLimit ?? 0) });
   }
 }
-const OPEN_PATHS = new Set(['/', '/?upgrade=1', '/?upgrade=pack', '/settings']);
+const OPEN_PATHS = new Set(['/', '/billing', '/?upgrade=pack', '/settings']);
 const RELAY_ORIGINS = new Set(['https://app.hackemos.com', new URL(API_BASE).origin]);
 const SESSION_PATHS = new Set(['/', '/login', '/setup', '/settings', '/billing', '/invite']);
 async function relay(message, sender) {

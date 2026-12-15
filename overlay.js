@@ -419,7 +419,7 @@
   }
 
   const openApp = path => chrome.runtime.sendMessage({ type: 'openApp', path }).catch(() => {});
-  const unlimitedButton = () => button('Get unlimited', () => openApp('/?upgrade=1'));
+  const unlimitedButton = () => button('Get unlimited', () => openApp('/billing'));
   const packRow = pack => h('button', { class: 'pack', type: 'button', onclick: () => openApp('/?upgrade=pack') },
     h('span', { text: `+${pack.submits} credits` }), h('span', { class: 'pack-price', text: pack.label }));
 
@@ -1187,15 +1187,14 @@
   `;
 
   async function start() {
-    const { injectEnabled, injectLocked, features, tabTop, tabDown: down, account, accountAt } = await storage.get(
-      ['injectEnabled', 'injectLocked', 'features', 'tabTop', 'tabDown', 'account', 'accountAt']);
+    const { injectEnabled, features, tabTop, tabDown: down, account, accountAt } = await storage.get(
+      ['injectEnabled', 'features', 'tabTop', 'tabDown', 'account', 'accountAt']);
     tabDown = down === true;
     tabFrac = typeof tabTop === 'number' && tabTop >= 0 && tabTop <= 1 ? tabTop : null;
     if (!accountAt || Date.now() - accountAt > 10 * 60 * 1000) void api('GET', '/api/ext/me');
     if (account?.deletionAt) return;
     if (isGradebook) return startGradebook(injectEnabled === false || features?.overlay === false);
     if (injectEnabled === false || features?.overlay === false) return;
-    if (injectLocked) return void api('GET', '/api/ext/me');
     if (document.body) mount();
     else document.addEventListener('DOMContentLoaded', mount, { once: true });
   }
@@ -1274,11 +1273,12 @@
     if (account && changes.account.oldValue?.deletionAt && !host) return start();
     if (me && account?.id === me.account.id) {
       Object.assign(me.account, { plan: account.plan, freeSubmitLimit: account.freeSubmitLimit, freeSubmitsUsed: account.freeSubmitsUsed });
+      if (view === 'upgrade' && isOpen() && !outOfSubmits()) load();
     }
     if (changes.features?.newValue?.overlay === false) return unmount();
     if (changes.injectEnabled?.newValue === false) return unmount();
     const overlayBack = changes.features?.oldValue?.overlay === false && changes.features.newValue?.overlay !== false;
-    if ((changes.injectEnabled || changes.injectLocked?.newValue === false || overlayBack) && !host) start();
+    if ((changes.injectEnabled || overlayBack) && !host) start();
   });
 
   start();

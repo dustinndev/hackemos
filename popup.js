@@ -212,7 +212,7 @@ function plan(me) {
   if (isPro(account)) return '';
   const left = Math.max(0, account.freeSubmitLimit - account.freeSubmitsUsed);
   const out = left === 0;
-  const url = me.upgradeUrl || 'https://app.hackemos.com/?upgrade=1';
+  const url = me.upgradeUrl || 'https://app.hackemos.com/billing';
   const more = !me.paused && out && me.referral ? [moreRow('Invite a classmate', `+${me.referral.bonus} credits`, referUrl(me))] : [];
   return h('section', { class: 'plan' },
     h('div', { class: 'plan-row' },
