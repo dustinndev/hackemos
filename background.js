@@ -151,7 +151,7 @@ async function afterReply(path, data, session) {
 }
 const OPEN_PATHS = new Set(['/', '/?upgrade=1', '/?upgrade=pack', '/settings']);
 const RELAY_ORIGINS = new Set(['https://app.hackemos.com', new URL(API_BASE).origin]);
-const SESSION_PATHS = new Set(['/', '/login', '/settings', '/billing', '/invite']);
+const SESSION_PATHS = new Set(['/', '/login', '/setup', '/settings', '/billing', '/invite']);
 async function relay(message, sender) {
   const sessionAllowed = SESSION_PATHS.has(URL.parse(sender.url)?.pathname);
   switch (message?.type) {

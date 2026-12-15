@@ -606,7 +606,6 @@
           return;
         }
         config.written = reply.body.written;
-        // Reworded answers no longer match the key, so fewer can be correct.
         config.maxRight = Number.isInteger(reply.body.maxRight) ? reply.body.maxRight : null;
         if (config.maxRight !== null && Number(fields.right.value) > config.maxRight) fields.right.value = config.maxRight;
         updateAccuracy();
