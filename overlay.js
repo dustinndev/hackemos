@@ -419,7 +419,7 @@
   }
 
   const openApp = path => chrome.runtime.sendMessage({ type: 'openApp', path }).catch(() => {});
-  const unlimitedButton = () => button('Get unlimited', () => openApp('/billing'));
+  const unlimitedButton = () => button('Get unlimited', () => openApp('/checkout'));
   const packRow = pack => h('button', { class: 'pack', type: 'button', onclick: () => openApp('/?upgrade=pack') },
     h('span', { text: `+${pack.submits} credits` }), h('span', { class: 'pack-price', text: pack.label }));
 
